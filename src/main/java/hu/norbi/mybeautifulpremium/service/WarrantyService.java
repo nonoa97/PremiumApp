@@ -2,7 +2,7 @@ package hu.norbi.mybeautifulpremium.service;
 
 import com.google.common.collect.Lists;
 import com.querydsl.core.types.Predicate;
-import hu.norbi.mybeautifulpremium.dto.warranty.CreateWarrantyDto;
+import hu.norbi.mybeautifulpremium.dto.warranty.WarrantyRequestDto;
 import hu.norbi.mybeautifulpremium.model.warranty.PriceRange;
 import hu.norbi.mybeautifulpremium.model.warranty.Warranty;
 import hu.norbi.mybeautifulpremium.model.warranty.WarrantyLevel;
@@ -14,10 +14,13 @@ import hu.norbi.mybeautifulpremium.repository.warranty.WarrantyTypeRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -37,7 +40,7 @@ public class WarrantyService {
 
 
     @Transactional
-    public Warranty createWarranty(@Valid CreateWarrantyDto warrantyDto) {
+    public Warranty createWarranty(@Valid WarrantyRequestDto warrantyDto) {
 
         Warranty warranty = new Warranty();
         warranty.setPrice(warrantyDto.price());
@@ -69,5 +72,18 @@ public class WarrantyService {
         }
         warrantyRepository.deleteById(id);
 
+    }
+
+    @Transactional
+    public Warranty updateWarranty(long id, @Positive Integer price, @Min(value = 1) Integer multiplier) {
+        Warranty warranty = warrantyRepository.findByIdWithRelations(id).orElseThrow(
+                () -> new EntityNotFoundException("Warranty not found with id: " + id)
+        );
+        if(price !=null)
+            warranty.setPrice(price);
+        
+        if(multiplier !=null)
+            warranty.setMultiplier(multiplier);
+        return warranty;
     }
 }

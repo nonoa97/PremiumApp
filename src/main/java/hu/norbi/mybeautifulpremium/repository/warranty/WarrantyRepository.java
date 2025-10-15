@@ -12,6 +12,7 @@ import org.springframework.data.querydsl.binding.QuerydslBindings;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface WarrantyRepository extends
         JpaRepository<Warranty, Long>,
@@ -21,9 +22,13 @@ public interface WarrantyRepository extends
     @Override
     default void customize(QuerydslBindings bindings, QWarranty warranty) {}
 
-                           @EntityGraph(attributePaths = {"warrantyType", "warrantyLevel", "priceRange"})
+    @EntityGraph(attributePaths = {"warrantyType", "warrantyLevel", "priceRange"})
     @Query("SELECT w FROM Warranty w WHERE w IN :warranties")
     List<Warranty> findAllWithRelations(@Param("warranties") List<Warranty> warranties);
+
+    @EntityGraph(attributePaths = {"warrantyType", "warrantyLevel", "priceRange"})
+    @Query("SELECT w FROM Warranty w WHERE w.id = :id")
+    public Optional<Warranty> findByIdWithRelations(@Param("id") Long id);
 
 
 }

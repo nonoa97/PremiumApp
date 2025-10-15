@@ -12,6 +12,19 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+//@NamedEntityGraph(
+//        name = "Warranty.priceRange"
+//        , attributeNodes = @NamedAttributeNode("priceRange")
+//)
+//@NamedEntityGraph(
+//        name = "Warranty.warrantyLevel"
+//        , attributeNodes = @NamedAttributeNode("warrantyLevel")
+//)
+//@NamedEntityGraph(
+//        name = "Warranty.warrantyType"
+//        , attributeNodes = @NamedAttributeNode("warrantyType")
+//)
+//
 public class Warranty {
 
     @Id
@@ -31,6 +44,8 @@ public class Warranty {
     private boolean isCorporate;
 
     private int multiplier;
+
+    private Integer durationInYears;
 
     @ManyToOne
     private PriceRange priceRange;

@@ -1,4 +1,4 @@
-package hu.norbi.mybeautifulpremium.dto;
+package hu.norbi.mybeautifulpremium.dto.warranty;
 
 
 public record WarrantyDto(
@@ -6,6 +6,7 @@ public record WarrantyDto(
         int price,
         boolean isCorporate,
         int multiplier,
+        int durationInYears,
         PriceRangeDto priceRange,
         WarrantyLevelDto warrantyLevel,
         WarrantyTypeDto warrantyType

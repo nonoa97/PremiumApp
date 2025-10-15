@@ -1,7 +1,7 @@
 package hu.norbi.mybeautifulpremium.mapper.warranty;
 
-import hu.norbi.mybeautifulpremium.dto.WarrantyDto;
-import hu.norbi.mybeautifulpremium.dto.WarrantyTypeDto;
+import hu.norbi.mybeautifulpremium.dto.warranty.WarrantyDto;
+import hu.norbi.mybeautifulpremium.dto.warranty.WarrantyTypeDto;
 import hu.norbi.mybeautifulpremium.model.warranty.WarrantyType;
 import org.mapstruct.Mapper;
 

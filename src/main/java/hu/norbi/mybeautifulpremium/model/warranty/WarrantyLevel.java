@@ -27,4 +27,6 @@ public class WarrantyLevel {
     private long id;
 
     private String level;
+
+    private boolean isMonthly;
 }

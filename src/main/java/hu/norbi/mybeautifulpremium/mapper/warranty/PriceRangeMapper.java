@@ -1,6 +1,6 @@
 package hu.norbi.mybeautifulpremium.mapper.warranty;
 
-import hu.norbi.mybeautifulpremium.dto.PriceRangeDto;
+import hu.norbi.mybeautifulpremium.dto.warranty.PriceRangeDto;
 import hu.norbi.mybeautifulpremium.model.warranty.PriceRange;
 import org.mapstruct.Mapper;
 

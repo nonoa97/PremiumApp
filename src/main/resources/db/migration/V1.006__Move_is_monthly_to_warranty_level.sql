@@ -1,0 +1,5 @@
+ALTER TABLE warranty
+    DROP COLUMN IF EXISTS is_monthly;
+
+ALTER TABLE warranty_level
+    ADD COLUMN is_monthly BOOLEAN NOT NULL DEFAULT FALSE;

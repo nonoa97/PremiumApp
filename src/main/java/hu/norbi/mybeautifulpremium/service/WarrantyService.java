@@ -2,8 +2,18 @@ package hu.norbi.mybeautifulpremium.service;
 
 import com.google.common.collect.Lists;
 import com.querydsl.core.types.Predicate;
+import hu.norbi.mybeautifulpremium.dto.warranty.CreateWarrantyDto;
+import hu.norbi.mybeautifulpremium.model.warranty.PriceRange;
 import hu.norbi.mybeautifulpremium.model.warranty.Warranty;
+import hu.norbi.mybeautifulpremium.model.warranty.WarrantyLevel;
+import hu.norbi.mybeautifulpremium.model.warranty.WarrantyType;
+import hu.norbi.mybeautifulpremium.repository.warranty.PriceRangeRepository;
+import hu.norbi.mybeautifulpremium.repository.warranty.WarrantyLevelRepository;
 import hu.norbi.mybeautifulpremium.repository.warranty.WarrantyRepository;
+import hu.norbi.mybeautifulpremium.repository.warranty.WarrantyTypeRepository;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +24,9 @@ import java.util.List;
 public class WarrantyService {
 
     private final WarrantyRepository warrantyRepository;
+    private final WarrantyLevelRepository warrantyLevelRepository;
+    private final WarrantyTypeRepository warrantyTypeRepository;
+    private final PriceRangeRepository priceRangeRepository;
 
     public Iterable<Warranty> searchWarranty(Predicate predicate) {
 
@@ -23,4 +36,30 @@ public class WarrantyService {
     }
 
 
+    @Transactional
+    public Warranty createWarranty(@Valid CreateWarrantyDto warrantyDto) {
+
+        Warranty warranty = new Warranty();
+        warranty.setPrice(warrantyDto.price());
+        warranty.setCorporate(warrantyDto.isCorporate());
+        warranty.setMultiplier(warrantyDto.multiplier());
+        warranty.setDurationInYears(warrantyDto.durationInYears());
+
+        WarrantyType type = warrantyTypeRepository.findById(warrantyDto.warrantyTypeId())
+                .orElseThrow(() -> new EntityNotFoundException("WarrantyType not found with id: " + warrantyDto.warrantyTypeId()));
+
+        WarrantyLevel level = warrantyLevelRepository.findById(warrantyDto.warrantyLevelId())
+                .orElseThrow(() -> new EntityNotFoundException("WarrantyLevel not found with id: " + warrantyDto.warrantyLevelId()));
+
+        PriceRange range = priceRangeRepository.findById(warrantyDto.priceRangeId())
+                .orElseThrow(() -> new EntityNotFoundException("PriceRange not found with id: " + warrantyDto.priceRangeId()));
+
+
+        warranty.setWarrantyType(type);
+        warranty.setWarrantyLevel(level);
+        warranty.setPriceRange(range);
+
+        return warrantyRepository.save(warranty);
+
+    }
 }

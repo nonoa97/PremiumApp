@@ -62,4 +62,12 @@ public class WarrantyService {
         return warrantyRepository.save(warranty);
 
     }
+
+    public void deleteById(Long id) {
+        if (!warrantyRepository.existsById(id)) {
+            throw new EntityNotFoundException("Warranty not found with id: " + id);
+        }
+        warrantyRepository.deleteById(id);
+
+    }
 }

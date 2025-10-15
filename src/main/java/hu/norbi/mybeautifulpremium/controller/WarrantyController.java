@@ -34,4 +34,10 @@ public class WarrantyController {
         return warrantyMapper.toWarrantyDto(warrantyService.createWarranty(warrantyDto));
     }
 
+    @DeleteMapping("/{id}")
+    public void deleteWarranty(@PathVariable Long id) {
+       warrantyService.deleteById(id);
+
+    }
+
 }

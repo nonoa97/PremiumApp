@@ -20,7 +20,9 @@ public interface WarrantyRepository extends
         QuerydslBinderCustomizer<QWarranty>{
 
     @Override
-    default void customize(QuerydslBindings bindings, QWarranty warranty) {}
+    default void customize(QuerydslBindings bindings, QWarranty warranty) {
+
+    }
 
     @EntityGraph(attributePaths = {"warrantyType", "warrantyLevel", "priceRange"})
     @Query("SELECT w FROM Warranty w WHERE w IN :warranties")

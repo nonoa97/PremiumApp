@@ -27,8 +27,9 @@ public class WarrantyController {
 
 
     @GetMapping("/search")
-    public List<Warranty> searchWarranty(@QuerydslPredicate(root = Warranty.class) Predicate predicate) {
-        return warrantyMapper.warrantyListToWarrantyDtoList(warrantyService.searchWarranty(predicate));
+    public List<Warranty> searchWarranty(@QuerydslPredicate(root = Warranty.class) Predicate predicate,
+                                         @RequestParam(required = false) Integer productPrice) {
+        return warrantyMapper.warrantyListToWarrantyDtoList(warrantyService.searchWarranty(predicate, productPrice));
 
     }
 

@@ -1,12 +1,11 @@
 package hu.norbi.mybeautifulpremium.service;
 
 import com.google.common.collect.Lists;
+import com.querydsl.core.types.ExpressionUtils;
 import com.querydsl.core.types.Predicate;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import hu.norbi.mybeautifulpremium.dto.warranty.WarrantyRequestDto;
-import hu.norbi.mybeautifulpremium.model.warranty.PriceRange;
-import hu.norbi.mybeautifulpremium.model.warranty.Warranty;
-import hu.norbi.mybeautifulpremium.model.warranty.WarrantyLevel;
-import hu.norbi.mybeautifulpremium.model.warranty.WarrantyType;
+import hu.norbi.mybeautifulpremium.model.warranty.*;
 import hu.norbi.mybeautifulpremium.repository.warranty.PriceRangeRepository;
 import hu.norbi.mybeautifulpremium.repository.warranty.WarrantyLevelRepository;
 import hu.norbi.mybeautifulpremium.repository.warranty.WarrantyRepository;
@@ -31,9 +30,22 @@ public class WarrantyService {
     private final WarrantyTypeRepository warrantyTypeRepository;
     private final PriceRangeRepository priceRangeRepository;
 
-    public Iterable<Warranty> searchWarranty(Predicate predicate) {
+    public Iterable<Warranty> searchWarranty(Predicate predicate, Integer productPrice) {
 
-        List<Warranty> warranties = Lists.newArrayList(warrantyRepository.findAll(predicate));
+        QWarranty w = QWarranty.warranty;
+
+        Predicate finalPredicate = predicate;
+
+        if (productPrice != null) {
+            BooleanExpression priceCondition =
+                    w.priceRange.minPrice.loe(productPrice)
+                            .and(w.priceRange.maxPrice.goe(productPrice));
+            finalPredicate = finalPredicate != null
+                    ? ExpressionUtils.and(finalPredicate, priceCondition)
+                    : priceCondition;
+        }
+
+        List<Warranty> warranties = Lists.newArrayList(warrantyRepository.findAll(finalPredicate));
         warrantyRepository.findAllWithRelations(warranties);
         return warranties;
     }

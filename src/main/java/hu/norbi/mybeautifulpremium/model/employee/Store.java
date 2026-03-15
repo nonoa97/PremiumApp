@@ -24,5 +24,7 @@ public class Store {
             generator = "store_seq"
     )
     private Integer  id;
+    @Column(unique = true)
+    private String storeCode;
     private String address;
 }

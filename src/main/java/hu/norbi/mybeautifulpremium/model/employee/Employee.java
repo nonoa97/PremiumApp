@@ -6,7 +6,10 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -32,6 +35,16 @@ public class Employee {
 
     @OneToMany(mappedBy = "employee")
     private List<Schedule> schedules;
+
+    @ElementCollection(targetClass = Department.class)
+    @CollectionTable(
+            name = "employee_department",
+            joinColumns = @JoinColumn(name = "employee_code")
+    )
+    @Enumerated(EnumType.STRING)
+    @Column(name = "department_name", nullable = false)
+    private Set<Department> departmentSet = new HashSet<>();
+
 
 
 }

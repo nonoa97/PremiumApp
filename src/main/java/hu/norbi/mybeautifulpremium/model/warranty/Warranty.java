@@ -48,11 +48,14 @@ public class Warranty {
     private Integer durationInYears;
 
     @ManyToOne
+    @JoinColumn(name = "price_range_id")
     private PriceRange priceRange;
 
     @ManyToOne
+    @JoinColumn(name = "warranty_level_id")
     private WarrantyLevel warrantyLevel;
 
     @ManyToOne
+    @JoinColumn(name = "warranty_type_id")
     private WarrantyType warrantyType;
 }

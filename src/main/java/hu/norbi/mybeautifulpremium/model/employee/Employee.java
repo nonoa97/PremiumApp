@@ -38,12 +38,12 @@ public class Employee {
 
     @ElementCollection(targetClass = Department.class)
     @CollectionTable(
-            name = "employee_department",
+            name = "department",
             joinColumns = @JoinColumn(name = "employee_code")
     )
     @Enumerated(EnumType.STRING)
     @Column(name = "department_name", nullable = false)
-    private Set<Department> departmentSet = new HashSet<>();
+    private Set<Department> departments = new HashSet<>();
 
 
 

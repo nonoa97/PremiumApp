@@ -45,6 +45,14 @@ public class Employee {
     @Column(name = "department_name", nullable = false)
     private Set<Department> departments = new HashSet<>();
 
+    @ElementCollection(targetClass = Authority.class)
+    @CollectionTable(
+            name = "employee_authorities",
+            joinColumns = @JoinColumn(name = "employee_code")
+    )
+    @Enumerated(EnumType.STRING)
+    @Column(name = "authority", nullable = false)
+    private Set<Authority> authorities = new HashSet<>();
 
 
 }

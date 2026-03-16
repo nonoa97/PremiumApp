@@ -18,7 +18,6 @@ public class EmployeeController {
 
     private final EmployeeService employeeService;
     private final EmployeeMapper employeeMapper;
-    private String currentStoreCode = "H023";
 
 
     @GetMapping
@@ -41,7 +40,7 @@ public class EmployeeController {
     @PutMapping("/my-store")
     public EmployeeDto updateEmployeeFromMyStore(@Valid @RequestBody UpdateEmployeeDto employeeDto) {
         return employeeMapper.employeeToEmployeeDto(
-                employeeService.updateEmployeeFromMyStore(employeeDto, currentStoreCode));
+                employeeService.updateEmployeeFromMyStore(employeeDto));
     }
 
     @GetMapping("/{storeCode}")
@@ -51,7 +50,7 @@ public class EmployeeController {
 
     @GetMapping("/my-store")
     public List<EmployeeDto> findAllFromMyStore() {
-        return employeeMapper.employeeToEmployeeDtoList(employeeService.findByStoreCode(currentStoreCode));
+        return employeeMapper.employeeToEmployeeDtoList(employeeService.findAllFromMyStore());
     }
 
     @GetMapping("/find/{employeeCode}")
@@ -61,20 +60,18 @@ public class EmployeeController {
 
     @GetMapping("/my-store/find/{employeeCode}")
     public EmployeeDto findByEmployeeCodeFromMyStore(@PathVariable int employeeCode) {
-        // storeCode kell még
-        return employeeMapper.employeeToEmployeeDto(employeeService.findByEmployeeCodeAndStoreCode(employeeCode, currentStoreCode));
+        return employeeMapper.employeeToEmployeeDto(employeeService.findByEmployeeCodeFromMyStore(employeeCode));
     }
 
     @GetMapping("/my-store/department")
     public List<EmployeeDto> findByDepartmentFromMyStore(@RequestParam Department department) {
-        // storeCode kell még
-        return employeeMapper.employeeToEmployeeDtoList(employeeService.findByDepartmentAndStoreCode(department, currentStoreCode));
+        return employeeMapper.employeeToEmployeeDtoList(employeeService.findByDepartmentFromMyStore(department));
     }
 
     @GetMapping("/my-store/{position}")
     public List<EmployeeDto> findByPositionFromMyStore(@PathVariable String position) {
 
-        return employeeMapper.employeeToEmployeeDtoList(employeeService.findByPositionAndStoreCode(position, currentStoreCode));
+        return employeeMapper.employeeToEmployeeDtoList(employeeService.findByPositionAndStoreCode(position));
     }
 
 

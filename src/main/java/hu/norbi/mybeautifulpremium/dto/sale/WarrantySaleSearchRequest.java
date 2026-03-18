@@ -6,10 +6,21 @@ import java.time.LocalDate;
 public record WarrantySaleSearchRequest(
         LocalDate fromDate,
         LocalDate toDate,
-        Long warrantyId,
         String storeCode,
-        Integer employeeCode
+        Integer employeeCode,
+
+        Long warrantyId,
+        Long warrantyTypeId,
+        Long warrantyLevelId,
+        Integer durationInYears,
+        Boolean isMonthly,
+        Boolean isCorporate
 ) {
+
+    @AssertTrue(message = "toDate can only be provided together with fromDate")
+    public boolean isToDateUsageValid() {
+        return toDate == null || fromDate != null;
+    }
 
     @AssertTrue(message = "fromDate cannot be later than toDate")
     public boolean isDateRangeOrderValid() {
@@ -18,5 +29,6 @@ public record WarrantySaleSearchRequest(
         }
         return !fromDate.isAfter(toDate);
     }
+
 }
 

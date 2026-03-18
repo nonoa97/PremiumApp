@@ -1,7 +1,6 @@
 package hu.norbi.mybeautifulpremium.service;
 
 import com.querydsl.core.BooleanBuilder;
-import com.querydsl.core.types.Predicate;
 import hu.norbi.mybeautifulpremium.dto.sale.WarrantySaleSearchRequest;
 import hu.norbi.mybeautifulpremium.model.employee.Employee;
 import hu.norbi.mybeautifulpremium.model.sale.QWarrantySale;
@@ -9,14 +8,10 @@ import hu.norbi.mybeautifulpremium.model.sale.WarrantySale;
 import hu.norbi.mybeautifulpremium.model.warranty.Warranty;
 import hu.norbi.mybeautifulpremium.repository.sale.WarrantySaleRepository;
 import hu.norbi.mybeautifulpremium.security.CurrentUserService;
-import hu.norbi.mybeautifulpremium.security.UserInfo;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -71,7 +66,7 @@ public class WarrantySaleService {
         WarrantySale warrantySale = warrantySaleRepository.findByIdWithEmployee(id).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "WarrantySale with id " + id + " not found"));
 
-        if(warrantySale.getEmployee().getEmployeeCode().equals(currentUserService.getCurrentUserEmployeeCode())) {
+        if(warrantySale.getEmployee().getEmployeeCode() == Integer.parseInt(currentUserService.getCurrentUserEmployeeCode())) {
             warrantySaleRepository.delete(warrantySale);
         }else{
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to delete this WarrantySale");
@@ -81,15 +76,6 @@ public class WarrantySaleService {
     public List<WarrantySale> searchWarrantySales(WarrantySaleSearchRequest request) {
         QWarrantySale ws = QWarrantySale.warrantySale;
         BooleanBuilder builder = new BooleanBuilder();
-
-        if (request.fromDate() != null) {
-            LocalDate toDate = request.toDate() != null ? request.toDate() : request.fromDate();
-            builder.and(ws.date.between(request.fromDate(), toDate));
-        }
-
-        if (request.warrantyId() != null) {
-            builder.and(ws.warranty.id.eq(request.warrantyId()));
-        }
 
         if (hasAuthority("ROLE_ADMIN")) {
             if (request.storeCode() != null) {
@@ -134,6 +120,35 @@ public class WarrantySaleService {
             }
             builder.and(ws.store.storeCode.eq(currentUserService.getCurrentUserStoreCode()));
             builder.and(ws.employee.employeeCode.eq(Integer.parseInt(currentUserService.getCurrentUserEmployeeCode())));
+        }
+
+        if (request.fromDate() != null) {
+            LocalDate toDate = request.toDate() != null ? request.toDate() : request.fromDate();
+            builder.and(ws.date.between(request.fromDate(), toDate));
+        }
+
+        if (request.warrantyId() != null) {
+            builder.and(ws.warranty.id.eq(request.warrantyId()));
+        }
+
+        if (request.warrantyTypeId() != null) {
+            builder.and(ws.warranty.warrantyType.id.eq(request.warrantyTypeId()));
+        }
+
+        if (request.warrantyLevelId() != null) {
+            builder.and(ws.warranty.warrantyLevel.id.eq(request.warrantyLevelId()));
+        }
+
+        if (request.durationInYears() != null) {
+            builder.and(ws.warranty.durationInYears.eq(request.durationInYears()));
+        }
+
+        if (request.isMonthly() != null) {
+            builder.and(ws.warranty.warrantyLevel.isMonthly.eq(request.isMonthly()));
+        }
+
+        if(request.isCorporate() != null) {
+            builder.and(ws.warranty.isCorporate.eq(request.isCorporate()));
         }
 
 

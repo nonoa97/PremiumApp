@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Positive;
 public record WarrantyRequestDto(
         @Positive
         int price,
-        boolean isCorporate,
+        Boolean isCorporate,
         @Min(value = 1)
         int multiplier,
         Integer durationInYears,

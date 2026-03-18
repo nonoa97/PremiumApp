@@ -23,6 +23,6 @@ public record EmployeeDto(
         StoreDto store,
         @NotNull
         PositionDto position,
-        @NotBlank
+        @NotNull
         Set<Department> departments) {
 }

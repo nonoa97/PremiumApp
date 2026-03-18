@@ -5,6 +5,7 @@ import com.querydsl.core.types.ExpressionUtils;
 import com.querydsl.core.types.Predicate;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import hu.norbi.mybeautifulpremium.dto.warranty.WarrantyRequestDto;
+import hu.norbi.mybeautifulpremium.model.sale.WarrantySale;
 import hu.norbi.mybeautifulpremium.model.warranty.*;
 import hu.norbi.mybeautifulpremium.repository.warranty.PriceRangeRepository;
 import hu.norbi.mybeautifulpremium.repository.warranty.WarrantyLevelRepository;
@@ -45,9 +46,8 @@ public class WarrantyService {
                     : priceCondition;
         }
 
-        List<Warranty> warranties = Lists.newArrayList(warrantyRepository.findAll(finalPredicate));
-        warrantyRepository.findAllWithRelations(warranties);
-        return warranties;
+        List<Warranty> warranties = (List<Warranty>) warrantyRepository.findAll(finalPredicate);
+        return warrantyRepository.findAllWithRelations(warranties);
     }
 
 
@@ -97,5 +97,11 @@ public class WarrantyService {
         if(multiplier !=null)
             warranty.setMultiplier(multiplier);
         return warranty;
+    }
+
+    public Warranty findById(long id) {
+        return  warrantyRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("Warranty not found with id: " + id)
+        );
     }
 }

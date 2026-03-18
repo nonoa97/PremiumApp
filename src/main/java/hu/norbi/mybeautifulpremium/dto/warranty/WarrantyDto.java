@@ -2,7 +2,7 @@ package hu.norbi.mybeautifulpremium.dto.warranty;
 
 
 public record WarrantyDto(
-        long id,
+        Long id,
         int price,
         boolean isCorporate,
         int multiplier,

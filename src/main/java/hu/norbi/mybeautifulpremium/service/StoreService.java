@@ -6,6 +6,7 @@ import hu.norbi.mybeautifulpremium.repository.employee.StoreRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -27,11 +28,13 @@ public class StoreService {
     }
 
     @Transactional
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN')")
     public Store save(Store store) {
        return storeRepository.save(store);
     }
 
     @Transactional
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN')")
     public Store update(StoreDto storeDto) {
         Store existingStore = findById(storeDto.id());
         if(storeDto.storeCode() != null) {
@@ -43,6 +46,7 @@ public class StoreService {
         return existingStore;
     }
 
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN')")
     public Store findByStoreCode(String storeCode) {
         return storeRepository.findByStoreCode(storeCode);
     }

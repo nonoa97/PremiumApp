@@ -8,18 +8,19 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
+
 public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
 
     @Query("SELECT e FROM Employee e")
     @EntityGraph(attributePaths = {"store", "position", "departments"})
-    List<Employee> findAllEmployee();
+    List<Employee> findAllWithRelations();
 
     @Query("SELECT e FROM Employee e WHERE e.store.storeCode = :storeCode ")
     @EntityGraph(attributePaths = {"store", "position", "departments"})
     List<Employee> findByStoreCode(@Param("storeCode") String storeCode);
 
     @Query("SELECT e FROM Employee e WHERE e.employeeCode = :employeeCode ")
-    @EntityGraph(attributePaths = {"store", "position", "departments"})
+    @EntityGraph(attributePaths = {"store", "position", "departments", "authorities"})
     Optional<Employee> findByEmployeeCode(@Param("employeeCode") int employeeCode);
 
     @Query("SELECT e FROM Employee e WHERE e.employeeCode = :employeeCode  and e.store.storeCode = :storeCode")
@@ -32,5 +33,5 @@ public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
 
     @Query("SELECT e FROM Employee e WHERE e.position.positionName = :position and e.store.storeCode = :storeCode")
     @EntityGraph(attributePaths = {"store", "position", "departments"})
-    List<Employee> findByPositionAndStoreCode(@Param("position") String position, @Param("storeCode") String storeCode);
+    List<Employee> findByPositionFromMyStore(@Param("position") String position, @Param("storeCode") String storeCode);
 }

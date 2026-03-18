@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Positive;
 
 public record PositionDto(
         @Positive
-        long id,
+        Long id,
         String positionName
 ) {
 }

@@ -1,7 +1,7 @@
 package hu.norbi.mybeautifulpremium.dto.warranty;
 
 public record WarrantyLevelDto(
-        long id,
+        Long id,
         String level,
         boolean isMonthly
 ) {

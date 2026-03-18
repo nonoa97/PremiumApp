@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Positive;
 
 public record StoreDto(
         @Positive
-        long id,
+        Long id,
         String storeCode,
         String address) {
 }

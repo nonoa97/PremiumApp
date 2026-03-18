@@ -1,7 +1,7 @@
 package hu.norbi.mybeautifulpremium.dto.warranty;
 
 public record PriceRangeDto(
-        long id,
+        Long id,
         int minPrice,
         int maxPrice
 ) {

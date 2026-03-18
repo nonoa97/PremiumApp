@@ -30,7 +30,7 @@ public interface WarrantyRepository extends
 
     @EntityGraph(attributePaths = {"warrantyType", "warrantyLevel", "priceRange"})
     @Query("SELECT w FROM Warranty w WHERE w.id = :id")
-    public Optional<Warranty> findByIdWithRelations(@Param("id") Long id);
+    Optional<Warranty> findByIdWithRelations(@Param("id") Long id);
 
 
 }

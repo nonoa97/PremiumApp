@@ -1,12 +1,14 @@
 package hu.norbi.mybeautifulpremium.controller;
 
 import hu.norbi.mybeautifulpremium.dto.employee.EmployeeDto;
-import hu.norbi.mybeautifulpremium.dto.employee.UpdateEmployeeDto;
+import hu.norbi.mybeautifulpremium.dto.employee.UpdateEmployeeRequest;
 import hu.norbi.mybeautifulpremium.mapper.employee.EmployeeMapper;
 import hu.norbi.mybeautifulpremium.model.employee.Department;
+import hu.norbi.mybeautifulpremium.model.employee.Employee;
 import hu.norbi.mybeautifulpremium.service.EmployeeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,6 +20,23 @@ public class EmployeeController {
 
     private final EmployeeService employeeService;
     private final EmployeeMapper employeeMapper;
+    private final PasswordEncoder passwordEncoder;
+
+    @GetMapping("/jelszo")
+    public String test(){
+        Employee employee1 = employeeService.findByEmployeeCode(12454);
+        Employee employee2 = employeeService.findByEmployeeCode(10631);
+        Employee employee3 = employeeService.findByEmployeeCode(12345);
+        String jelszo1 = passwordEncoder.encode("N1o9r9b7i");
+        String jelszo2 = passwordEncoder.encode("user1");
+        String jelszo3 = passwordEncoder.encode("admin1");
+        employee1.setPassword(jelszo1);
+        employee2.setPassword(jelszo2);
+        employee3.setPassword(jelszo3);
+
+        return "N1o9r9b7i "+jelszo1+" user1 "+jelszo2+" admin1 "+jelszo3;
+
+    }
 
 
     @GetMapping
@@ -32,13 +51,13 @@ public class EmployeeController {
     }
 
     @PutMapping
-    public EmployeeDto updateEmployee(@Valid @RequestBody UpdateEmployeeDto employeeDto) {
+    public EmployeeDto updateEmployee(@Valid @RequestBody UpdateEmployeeRequest employeeDto) {
         return employeeMapper.employeeToEmployeeDto(
                 employeeService.updateEmployee(employeeDto));
     }
 
     @PutMapping("/my-store")
-    public EmployeeDto updateEmployeeFromMyStore(@Valid @RequestBody UpdateEmployeeDto employeeDto) {
+    public EmployeeDto updateEmployeeFromMyStore(@Valid @RequestBody UpdateEmployeeRequest employeeDto) {
         return employeeMapper.employeeToEmployeeDto(
                 employeeService.updateEmployeeFromMyStore(employeeDto));
     }

@@ -1,5 +1,7 @@
 package hu.norbi.mybeautifulpremium.service;
 
+import com.querydsl.core.BooleanBuilder;
+import hu.norbi.mybeautifulpremium.dto.employee.SearchEmployeeRequest;
 import hu.norbi.mybeautifulpremium.dto.employee.UpdateEmployeeRequest;
 import hu.norbi.mybeautifulpremium.model.employee.*;
 import hu.norbi.mybeautifulpremium.repository.employee.EmployeeRepository;
@@ -27,6 +29,62 @@ public class EmployeeService {
     private final CurrentUserService currentUserService;
     private final PasswordEncoder passwordEncoder;
 
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_STORE_ADMIN')")
+    public List<Employee> searchEmployee(SearchEmployeeRequest request) {
+        QEmployee employee = QEmployee.employee;
+        BooleanBuilder builder = new BooleanBuilder();
+
+        if(currentUserService.hasAuthority("ROLE_STORE_ADMIN")){
+            String currentStoreCode = currentUserService.getCurrentUserStoreCode();
+            if (request.storeCode() != null && !currentStoreCode.equals(request.storeCode())) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only search in your own store");
+            }
+
+            if (request.employeeCode() != null) {
+                if(!employeeRepository.existsByEmployeeCodeAndStore_StoreCode(request.employeeCode(), currentStoreCode)){
+                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee Not Found");
+                }
+
+                builder.and(employee.employeeCode.eq(request.employeeCode()));
+            }
+
+            builder.and(employee.store.storeCode.eq(currentStoreCode));
+
+        }else {
+            if (request.employeeCode() != null) {
+                builder.and(employee.employeeCode.eq(request.employeeCode()));
+            }
+           if (request.storeCode() != null) {
+               builder.and(employee.store.storeCode.eq(request.storeCode()));
+           }
+        }
+
+        if (request.firstName() != null) {
+            builder.and(employee.firstName.eq(request.firstName()));
+        }
+
+        if (request.lastName() != null) {
+            builder.and(employee.lastName.eq(request.lastName()));
+        }
+
+        if (request.positionId() != null) {
+            builder.and(employee.position.id.eq(request.positionId()));
+        }
+
+        if (request.departments() != null) {
+            builder.and(employee.departments.any().in(request.departments()));
+        }
+
+        List<Employee> employees = ( List<Employee>) employeeRepository.findAll(builder);
+        return employeeRepository.findAllWithRelations(employees);
+    }
+
+    public Employee findCurrentEmployee() {
+        return employeeRepository.findByEmployeeCode(currentUserService.getCurrentUserEmployeeCode()).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found")
+        );
+    }
+
     @Transactional
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_STORE_ADMIN')")
     public Employee createEmployee(Employee employee) {
@@ -46,50 +104,15 @@ public class EmployeeService {
         return employeeRepository.save(employee);
     }
 
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN')")
-    public List<Employee> findAll() {
-        return  employeeRepository.findAllWithRelations();
-    }
 
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_STORE_ADMIN')")
-    public List<Employee> findAllFromMyStore() {
-        return findByStoreCode(currentUserService.getCurrentUserStoreCode());
-    }
-
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN')")
-    public List<Employee> findByStoreCode(String storeCode) {
-        return employeeRepository.findByStoreCode(storeCode);
-
-    }
-
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN')")
-    public Employee findByEmployeeCode(int employeeCode) {
-        return employeeRepository.findByEmployeeCode(employeeCode).orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found"));
-    }
-
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_STORE_ADMIN')")
-    public Employee findByEmployeeCodeFromMyStore(int employeeCode) {
-        return employeeRepository.findByEmployeeCodeAndStoreCode(employeeCode, currentUserService.getCurrentUserStoreCode()).orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found")
-        );
-    }
-
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_STORE_ADMIN')")
-    public List<Employee> findByDepartmentFromMyStore(Department department) {
-      return   employeeRepository.findByDepartmentAndStoreCode(department, currentUserService.getCurrentUserStoreCode());
-    }
-
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_STORE_ADMIN')")
-    public List<Employee> findByPositionAndStoreCode(String position) {
-      return   employeeRepository.findByPositionFromMyStore(position, currentUserService.getCurrentUserStoreCode());
-    }
 
 
     @Transactional
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN')")
     public Employee updateEmployee(UpdateEmployeeRequest employeeDto){
-        Employee existingEmployee = findByEmployeeCode(employeeDto.employeeCode());
+        Employee existingEmployee = employeeRepository.findByEmployeeCode(employeeDto.employeeCode()).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee Not Found")
+        );
 
         updateEmployee(employeeDto, existingEmployee);
         return existingEmployee;
@@ -98,7 +121,9 @@ public class EmployeeService {
     @Transactional
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_STORE_ADMIN')")
     public Employee updateEmployeeFromMyStore(@Valid UpdateEmployeeRequest employeeDto) {
-        Employee existingEmployee = findByEmployeeCode(employeeDto.employeeCode());
+        Employee existingEmployee = employeeRepository.findByEmployeeCode(employeeDto.employeeCode()).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee Not Found")
+        );
         if(!Objects.equals(existingEmployee.getStore().getStoreCode(), currentUserService.getCurrentUserStoreCode())){
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Employee not in your store");
         }
@@ -140,7 +165,5 @@ public class EmployeeService {
             existingEmployee.setDepartments(employeeDto.departments());
         }
     }
-
-
 
 }

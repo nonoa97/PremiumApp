@@ -6,6 +6,7 @@ import hu.norbi.mybeautifulpremium.model.employee.Employee;
 import hu.norbi.mybeautifulpremium.model.sale.QWarrantySale;
 import hu.norbi.mybeautifulpremium.model.sale.WarrantySale;
 import hu.norbi.mybeautifulpremium.model.warranty.Warranty;
+import hu.norbi.mybeautifulpremium.repository.employee.EmployeeRepository;
 import hu.norbi.mybeautifulpremium.repository.sale.WarrantySaleRepository;
 import hu.norbi.mybeautifulpremium.security.CurrentUserService;
 import jakarta.transaction.Transactional;
@@ -25,12 +26,14 @@ public class WarrantySaleService {
     private final WarrantySaleRepository warrantySaleRepository;
     private final CurrentUserService  currentUserService;
     private final WarrantyService warrantyService;
-    private final EmployeeService employeeService;
+    private final EmployeeRepository employeeRepository;
 
     @Transactional
     public WarrantySale createWarrantySale(WarrantySale warrantySale) {
         Warranty warranty = warrantyService.findById(warrantySale.getWarranty().getId());
-        Employee employee = employeeService.findByEmployeeCode(Integer.parseInt(currentUserService.getCurrentUserEmployeeCode()));
+        Employee employee = employeeRepository.findByEmployeeCode(currentUserService.getCurrentUserEmployeeCode()).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee Not Found")
+        );
         if (warrantySale.getDate() == null) {
             warrantySale.setDate(LocalDate.now());
         }
@@ -42,31 +45,11 @@ public class WarrantySaleService {
         return warrantySaleRepository.save(warrantySale);
     }
 
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_STORE_ADMIN')")
-    public List<WarrantySale> findWarrantySalesByStoreCode(String storeCode) {
-        return warrantySaleRepository.findByStoreCode(storeCode);
-    }
-
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_STORE_ADMIN')")
-    public List<WarrantySale> findWarrantySalesFromMyStore() {
-        return warrantySaleRepository.findByStoreCode(currentUserService.getCurrentUserStoreCode());
-    }
-
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN')")
-    public List<WarrantySale> findAllWarrantySaleByEmployeeCode(int employeeCode) {
-        return warrantySaleRepository.findAllByEmployee(employeeCode);
-    }
-
-
-    public List<WarrantySale> findCurrentUsersWarrantySales(int employeeCode) {
-        return warrantySaleRepository.findAllByEmployee(Integer.parseInt(currentUserService.getCurrentUserEmployeeCode()));
-    }
-
     public void deleteCurrentUsersWarrantySale(long id) {
         WarrantySale warrantySale = warrantySaleRepository.findByIdWithEmployee(id).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "WarrantySale with id " + id + " not found"));
 
-        if(warrantySale.getEmployee().getEmployeeCode() == Integer.parseInt(currentUserService.getCurrentUserEmployeeCode())) {
+        if(warrantySale.getEmployee().getEmployeeCode() == currentUserService.getCurrentUserEmployeeCode()) {
             warrantySaleRepository.delete(warrantySale);
         }else{
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to delete this WarrantySale");
@@ -74,17 +57,17 @@ public class WarrantySaleService {
     }
 
     public List<WarrantySale> searchWarrantySales(WarrantySaleSearchRequest request) {
-        QWarrantySale ws = QWarrantySale.warrantySale;
+        QWarrantySale sale = QWarrantySale.warrantySale;
         BooleanBuilder builder = new BooleanBuilder();
 
-        if (hasAuthority("ROLE_ADMIN")) {
+        if (currentUserService.hasAuthority("ROLE_ADMIN")) {
             if (request.storeCode() != null) {
-                builder.and(ws.store.storeCode.eq(request.storeCode()));
+                builder.and(sale.store.storeCode.eq(request.storeCode()));
             }
             if (request.employeeCode() != null) {
-                builder.and(ws.employee.employeeCode.eq(request.employeeCode()));
+                builder.and(sale.employee.employeeCode.eq(request.employeeCode()));
             }
-        }else if (hasAuthority("ROLE_STORE_ADMIN")) {
+        }else if (currentUserService.hasAuthority("ROLE_STORE_ADMIN")) {
             String currentStoreCode = currentUserService.getCurrentUserStoreCode();
 
             if (request.storeCode() != null && !currentStoreCode.equals(request.storeCode())) {
@@ -92,22 +75,14 @@ public class WarrantySaleService {
             }
 
             if (request.employeeCode() != null) {
-                try {
-                    employeeService.findByEmployeeCodeFromMyStore(request.employeeCode());
-                } catch (ResponseStatusException ex) {
-                    if (ex.getStatusCode() == HttpStatus.NOT_FOUND) {
-                        throw new ResponseStatusException(
-                                HttpStatus.FORBIDDEN,
-                                "You can only search for employees who belong to your own store"
-                        );
-                    }
-                    throw ex;
-                }
+               if(!employeeRepository.existsByEmployeeCodeAndStore_StoreCode(request.employeeCode(), currentStoreCode)){
+                   throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee Not Found");
+               }
 
-                builder.and(ws.employee.employeeCode.eq(request.employeeCode()));
+                builder.and(sale.employee.employeeCode.eq(request.employeeCode()));
             }
 
-            builder.and(ws.store.storeCode.eq(currentStoreCode));
+            builder.and(sale.store.storeCode.eq(currentStoreCode));
         }else {
             if (request.storeCode() != null &&
                     !currentUserService.getCurrentUserStoreCode().equals(request.storeCode())) {
@@ -115,40 +90,40 @@ public class WarrantySaleService {
             }
 
             if ((request.employeeCode() != null) &&
-                    (Integer.parseInt(currentUserService.getCurrentUserEmployeeCode()) != request.employeeCode())) {
+                    (currentUserService.getCurrentUserEmployeeCode() != request.employeeCode())) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only search your own warranty sales");
             }
-            builder.and(ws.store.storeCode.eq(currentUserService.getCurrentUserStoreCode()));
-            builder.and(ws.employee.employeeCode.eq(Integer.parseInt(currentUserService.getCurrentUserEmployeeCode())));
+            builder.and(sale.store.storeCode.eq(currentUserService.getCurrentUserStoreCode()));
+            builder.and(sale.employee.employeeCode.eq(currentUserService.getCurrentUserEmployeeCode()));
         }
 
         if (request.fromDate() != null) {
             LocalDate toDate = request.toDate() != null ? request.toDate() : request.fromDate();
-            builder.and(ws.date.between(request.fromDate(), toDate));
+            builder.and(sale.date.between(request.fromDate(), toDate));
         }
 
         if (request.warrantyId() != null) {
-            builder.and(ws.warranty.id.eq(request.warrantyId()));
+            builder.and(sale.warranty.id.eq(request.warrantyId()));
         }
 
         if (request.warrantyTypeId() != null) {
-            builder.and(ws.warranty.warrantyType.id.eq(request.warrantyTypeId()));
+            builder.and(sale.warranty.warrantyType.id.eq(request.warrantyTypeId()));
         }
 
         if (request.warrantyLevelId() != null) {
-            builder.and(ws.warranty.warrantyLevel.id.eq(request.warrantyLevelId()));
+            builder.and(sale.warranty.warrantyLevel.id.eq(request.warrantyLevelId()));
         }
 
         if (request.durationInYears() != null) {
-            builder.and(ws.warranty.durationInYears.eq(request.durationInYears()));
+            builder.and(sale.warranty.durationInYears.eq(request.durationInYears()));
         }
 
         if (request.isMonthly() != null) {
-            builder.and(ws.warranty.warrantyLevel.isMonthly.eq(request.isMonthly()));
+            builder.and(sale.warranty.warrantyLevel.isMonthly.eq(request.isMonthly()));
         }
 
         if(request.isCorporate() != null) {
-            builder.and(ws.warranty.isCorporate.eq(request.isCorporate()));
+            builder.and(sale.warranty.isCorporate.eq(request.isCorporate()));
         }
 
 
@@ -156,8 +131,5 @@ public class WarrantySaleService {
         return warrantySaleRepository.findAllWithRelations(sales);
     }
 
-    private boolean hasAuthority(String authority) {
-        return currentUserService.getCurrentUser().getAuthorities().stream()
-                .anyMatch(grantedAuthority -> authority.equals(grantedAuthority.getAuthority()));
-    }
+
 }

@@ -14,7 +14,12 @@ public class CurrentUserService {
         return getCurrentUser().getStoreCode();
     }
 
-    public String getCurrentUserEmployeeCode() {
-        return getCurrentUser().getUsername();
+    public Integer getCurrentUserEmployeeCode() {
+        return Integer.parseInt(getCurrentUser().getUsername());
+    }
+
+    public boolean hasAuthority(String authority) {
+        return getCurrentUser().getAuthorities().stream()
+                .anyMatch(grantedAuthority -> authority.equals(grantedAuthority.getAuthority()));
     }
 }

@@ -37,7 +37,7 @@ public class Warranty {
             strategy = GenerationType.SEQUENCE,
             generator = "warranty_seq"
     )
-    private long id;
+    private Long id;
 
     private int price;
 

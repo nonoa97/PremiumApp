@@ -29,7 +29,7 @@ public class WarrantySaleController {
     }
 
     @PostMapping
-    public WarrantySaleDto createWarrantySale(@RequestBody WarrantySaleDto warrantySaleDto) {
+    public WarrantySaleDto createWarrantySale(@Valid @RequestBody WarrantySaleDto warrantySaleDto) {
         return warrantySaleMapper.warrantySaleToDto(
                 warrantySaleService.createWarrantySale(warrantySaleMapper.dtoToWarrantySale(warrantySaleDto)));
     }

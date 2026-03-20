@@ -20,7 +20,7 @@ public interface EmployeeRepository extends
 
 
     @Query("SELECT e FROM Employee e WHERE e.employeeCode = :employeeCode ")
-    @EntityGraph(attributePaths = {"store", "position", "departments"})
+    @EntityGraph(attributePaths = {"store", "position", "departments", "authorities"})
     Optional<Employee> findByEmployeeCode(@Param("employeeCode") int employeeCode);
 
     @Query("SELECT e FROM Employee e WHERE e.employeeCode = :employeeCode  and e.store.storeCode = :storeCode")

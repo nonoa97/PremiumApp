@@ -21,7 +21,6 @@ public class JwtLoginController {
 
     @PostMapping("/api/login")
     public String login(@RequestBody LoginRequest loginRequest) {
-
     Authentication authentication = authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(
                     loginRequest.employeeCode(),

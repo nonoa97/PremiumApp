@@ -86,7 +86,7 @@ public class WarrantySaleService {
         }else {
             if (request.storeCode() != null &&
                     !currentUserService.getCurrentUserStoreCode().equals(request.storeCode())) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only search in your own store");
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only search your own warranty sales");
             }
 
             if ((request.employeeCode() != null) &&
